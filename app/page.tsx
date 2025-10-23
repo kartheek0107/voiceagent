@@ -1,65 +1,90 @@
-import Image from "next/image";
+'use client';
+import { useState } from 'react';
+import AudioRecorder from './components/AudioRecorder';
 
 export default function Home() {
+  const [transcripts, setTranscripts] = useState<string[]>([]);
+  const [currentTranscript, setCurrentTranscript] = useState('');
+
+  const handleTranscript = (text: string, isFinal: boolean) => {
+    if (isFinal) {
+      // Add final transcript to history
+      setTranscripts(prev => [...prev, text]);
+      setCurrentTranscript('');
+    } else {
+      // Update current interim transcript
+      setCurrentTranscript(text);
+    }
+  };
+
+  const clearTranscripts = () => {
+    setTranscripts([]);
+    setCurrentTranscript('');
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
+      <div className="max-w-2xl mx-auto">
+        <h1 className="text-4xl font-bold text-gray-800 mb-2">
+          🎙️ Cartesia Voice Agent
+        </h1>
+        <p className="text-gray-600 mb-8">Phase 2: Speech-to-Text Testing</p>
+        
+        {/* Transcripts Display */}
+        <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-lg font-semibold text-gray-800">Live Transcripts</h2>
+            {transcripts.length > 0 && (
+              <button
+                onClick={clearTranscripts}
+                className="text-sm text-red-600 hover:text-red-700 font-medium"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          <div className="space-y-2 max-h-96 overflow-y-auto">
+            {transcripts.length === 0 && !currentTranscript && (
+              <p className="text-gray-400 text-center py-8">
+                Click the microphone and start speaking...
+              </p>
+            )}
+            
+            {/* Final transcripts */}
+            {transcripts.map((transcript, i) => (
+              <div key={i} className="p-3 bg-gray-100 rounded-lg text-gray-800">
+                {transcript}
+              </div>
+            ))}
+            
+            {/* Current interim transcript */}
+            {currentTranscript && (
+              <div className="p-3 bg-blue-50 rounded-lg text-gray-700 italic border border-blue-200">
+                {currentTranscript}
+              </div>
+            )}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* Audio Recorder */}
+        <div className="flex justify-center">
+          <AudioRecorder onTranscript={handleTranscript} />
         </div>
-      </main>
-    </div>
+
+        {/* Instructions */}
+        <div className="mt-6 p-4 bg-white rounded-lg shadow text-sm text-gray-700">
+          <p className="font-semibold mb-2">📝 How to test:</p>
+          <ol className="list-decimal list-inside space-y-1">
+            <li>Make sure the WebSocket server is running</li>
+            <li>Click the blue microphone button</li>
+            <li>Allow microphone access when prompted</li>
+            <li>Start speaking clearly</li>
+            <li>Watch your words appear in real-time!</li>
+            <li>Click the red button to stop</li>
+          </ol>
+        </div>
+      </div>
+    </main>
   );
 }
